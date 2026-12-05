@@ -1,0 +1,150 @@
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}[frame number]
+
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{bm}           
+% Figures and tables are written by the last cell of code/mogptk_gonu_example.ipynb
+\graphicspath{{../output/figures/}}
+
+\title{Replicating \emph{Gaussian Process Imputation of Multiple Financial Series}}
+\subtitle{de Wolff, Cuevas \& Tobar, ICASSP 2020}
+\author{Gia Thy Le, Charlin Duff, Kei Matsumoto}
+\date{\today}
+
+\newcommand{\fitnote}{\scriptsize Best trial (lowest MAPE, bold) shown. Black: training points; red: held-out points;
+  dotted blue: posterior mean with 95\% band; shaded: removed ranges. MAE, RMSE in original units;
+  ``std'' = spread across the 4 channels.}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Outline}
+  \begin{enumerate}
+    \item Introduction
+    \item Data
+    \item Method
+    \item Results
+    \item Conclusion
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Introduction}
+  \begin{itemize}
+    \item Todo
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Data: the GONU dataset}
+  \begin{itemize}
+    \item To do
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Data}
+  \centering
+  \includegraphics[width=0.95\textwidth]{data_prices.png}
+
+  \footnotesize Weekly prices, 2015--2018. Shaded: ranges the replication code holds out for testing.
+\end{frame}
+
+\begin{frame}{Data}
+  \centering
+  \includegraphics[width=\textwidth]{data_mogptk.png}
+
+  \footnotesize Black: training weeks; red: held-out weeks inside the removed ranges (shaded). Each trial then removes a further 30\% of oil and 60\% of the other weeks at random.
+\end{frame}
+
+\begin{frame}{Replication Result: MOSM}
+  \centering\footnotesize
+  \input{../output/tables/mosm.tex}
+
+  \vspace{2mm}
+  \includegraphics[width=\textwidth]{fit_mosm.png}
+
+  \fitnote
+\end{frame}
+
+\begin{frame}{Replication Result: MOSM correlation between channels}
+  \centering
+  \includegraphics[height=0.72\textheight]{corr_mosm.png}
+
+  \footnotesize \texttt{plot\_correlation()}: correlation between the channels implied by the best MOSM kernel,
+  evaluated at lag zero.
+\end{frame}
+
+\begin{frame}{Replication Result: CSM}
+  \centering\footnotesize
+  \input{../output/tables/csm.tex}
+
+  \vspace{2mm}
+  \includegraphics[width=\textwidth]{fit_csm.png}
+
+  \fitnote
+\end{frame}
+
+\begin{frame}{Replication Result: SM-LMC}
+  \centering\footnotesize
+  \input{../output/tables/smlmc.tex}
+
+  \vspace{2mm}
+  \includegraphics[width=\textwidth]{fit_smlmc.png}
+
+  \fitnote
+\end{frame}
+
+\begin{frame}{Replication Result: SM (independent channels)}
+  \centering\footnotesize
+  \input{../output/tables/sm.tex}
+
+  \vspace{2mm}
+  \includegraphics[width=\textwidth]{fit_sm.png}
+
+  \fitnote
+\end{frame}
+
+\begin{frame}{Replication Result}
+  \centering
+  \input{../output/tables/results.tex}
+
+  \vspace{4mm}
+  \footnotesize Mean $\pm$ sd over the 3 trials. MAE and RMSE are in original units, averaged over the 4 series
+  (dollars and index points are mixed); MAPE in \%.
+  \textbf{Bold}: lowest.
+\end{frame}
+
+\begin{frame}{Paper results}
+  \centering
+  \begin{tabular}{lcc}
+    \toprule
+    Model               & nMAE ($\times 10^{-2}$)  & nRMSE ($\times 10^{-2}$)   \\
+    \midrule
+    SM-IGP (univariate) & $2.817 \pm 0.000$        & $5.071 \pm 0.000$          \\
+    SM-LMC              & $2.5 \pm 0.4$            & $3.4 \pm 0.6$              \\
+    CSM                 & $1.88 \pm 0.02$          & {\boldmath$2.44 \pm 0.06$} \\
+    MOSM                & {\boldmath$1.8 \pm 0.1$} & $2.6 \pm 0.4$              \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\begin{frame}{References}
+  \footnotesize
+  \begin{thebibliography}{9}
+    \bibitem{dewolff2020} T.~de~Wolff, A.~Cuevas, F.~Tobar. Gaussian process imputation of multiple financial
+    series. \emph{ICASSP 2020}, pp.~8444--8448. doi:10.1109/ICASSP40776.2020.9054102
+    \bibitem{dewolff2021} T.~de~Wolff, A.~Cuevas, F.~Tobar. MOGPTK: The multi-output Gaussian process toolkit.
+    \emph{Neurocomputing} 424 (2021), 49--53.
+    \bibitem{wilson2013} A.~G.~Wilson, R.~P.~Adams. Gaussian process kernels for pattern discovery and
+    extrapolation. \emph{ICML 2013}.
+    \bibitem{parra2017} G.~Parra, F.~Tobar. Spectral mixture kernels for multi-output Gaussian processes.
+    \emph{NeurIPS 2017}.
+  \end{thebibliography}
+\end{frame}
+
+\end{document}

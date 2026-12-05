@@ -1,0 +1,21 @@
+private/
+data/
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+.vscode/
+.claude/
+.quarto/
+slides/*_files/
+*.log
+*.rds
+# LaTeX build files (slides/slides.pdf is kept)
+*.aux
+*.fdb_latexmk
+*.fls
+*.nav
+*.out
+*.snm
+*.toc
+*.synctex.gz
+*.bbl
