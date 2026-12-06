@@ -1,0 +1,77 @@
+---
+title: "MATH 257 Proj 2 Methods"
+author: "Charlin Duff"
+date: today
+date-format: long
+format: pdf
+---
+
+
+
+## Multi-Output-Gaussian Process
+The authors’ use a Multi-Output Gaussian Process (MOGP) to jointly model the 4 time series. Unlike a standard Gaussian process which models observations as functions over time independent of one another, MOGP allows for the values of the time series to influence one another. A MOGP takes the form:
+
+$$f(\textbf{x}) \sim \mathcal{GP}(\textbf{m(x)},\textbf{K(x,x')})$$
+where for $\textbf{x} \in \mathbb{R}^n$:\
+- $\textbf{x}$ denotes the input vector of times.\
+- $\textbf{m(x)}$ denotes the mean vector.\
+- $\textbf{K(x,x')}$ denotes the multi-output covaraince kernel.\
+
+It is worth noting that the covariance structure for the MOGP is of the form:
+
+$$ \mathbf{K}(x,x') =
+\begin{bmatrix}
+k_{11}(x,x') & k_{12}(x,x') & \cdots & k_{1n}(x,x') \\
+k_{21}(x,x') & k_{22}(x,x') & \cdots & k_{2n}(x,x') \\
+\vdots & \vdots & \ddots & \vdots \\
+k_{n1}(x,x') & k_{n2}(x,x') & \cdots & k_{nn}(x,x')
+\end{bmatrix},
+\qquad
+k_{ij}(x,x')
+=
+\operatorname{Cov}\!\left(f_i(x),f_j(x')\right)$$
+So now each entry in the matrix represents the covariance between function $i$ at time $x$ and function $j$ at time $x'$.
+
+The authors compare the use of 4 different (but related) covaraince kernels for their model. 
+
+A **stationary** kernel function is one which uses the input lag $\tau = x - x'$ as it's parameter.
+
+The authors discuss Bochner's Theorem, which through a fourier transform allows for a stationary kernel function to be specified in frequency-space by only requiring it to be positive since Bochner's theorem garuntees that the corresponding covariance function in the original domain is always positive definite. This theorem allows for less constraint when attempting to define an optimal covaraince function.
+
+For the positive frequency-space covariance function ($k(\tau)$), the authors define the **Spectral Mixture Independent Gaussian Process Kernel** (SM-IGP), a mixture of $Q$ Gaussian radial basis functions, which are smooth functions yeilding stronger outputs for smaller values of $\tau$ (implies $x$ and $x'$ are closer together in time), and weaker outputs for larger values of $\tau$ (implies $x$ and $x'$ are further apart in time). This kernel takes the form:
+
+$$k(\tau) = \sum_{q=1}^{Q} w_q \exp\left( -\frac{1}{2} \tau^{\top}\Sigma_q\tau \right)
+\cos\left( \mu_q^{\top}\tau \right).$$
+Where for all $Q, w_q, \mu_q, \sigma_i^{(q)} \in \mathbb{R}_+$:
+
+ - $Q$ is the number of frequency components in the mixture. Higher $Q$ allows for greater model flexibility and more recuring patterns to be represented.
+ - $w_q$ is the weight or "importance" of component $q$ on the model covariance.
+ - $\mu_q$ is the dominant frequency of component $q$. This controls how quickly the pattern represented by component $q$ repeats. Larger $\mu_q$ means the pattern repeats more often.
+ - $\Sigma_q = \text{diag}(\sigma_1^{(q)},\sigma_2^{(q)},\cdots,\sigma_n^{(q)})$ controls the speed of decay of the pattern represented by component $q$ along each of the $n$ input dimensions.\
+
+The SM-IGP kernel only has the capability to model each time series independently. The authors want a covaraince kernel that does not just independently model covariance between time points for each time series, but one that can also account for covaraince *between* each of the time series (Gold, NASDAQ, USD, Oil) across different (or similar) time inputs.
+
+Using a multivariate extension of Bochner's Theorem known as Cramér's Theorem, they are able to derive a multivariate version of the SM-IGP kernel know as the **Multi-Output Spectral Mixture Kernel** (MOSM). This kernel is defined as:
+
+$$ k_{ij}(\tau) = \sum_{q=1}^{Q}\alpha_{ij}^{(q)}\exp\left(-\frac{1}{2}\left(\tau+\theta_{ij}^{(q)}\right)^{\top}\Sigma_{ij}^{(q)}\left(\tau+\theta_{ij}^{(q)}\right)\right)\cos\left(
+\left(\tau+\theta_{ij}^{(q)}\right)^{\top}\mu_{ij}^{(q)}+\phi_{ij}^{(q)}\right).$$
+
+Where for each combination of time series $i,j \in$ {Oil, NASDAQ, USD, Gold}:
+
+- $\alpha_{ij}^{(q)}$ is the weight or "stength" of the relationship between output $i$ & $j$ for the $q$-th component of the model covariance.
+- $\mu_{ij}^{(q)}$ is the dominant frequency of component $q$ for the relationship between output $i$ & $j$.
+- $\Sigma_{ij}^{(q)} = \text{diag}(\sigma_{1,ij}^{(q)},\sigma_{2,ij}^{(q)},\cdots,\sigma_{n,ij}^{(q)})$ controls the speed of decay of the covariance between time series $i$ & $j$, represented by component $q$, along each of the $n$ input dimensions.
+- $\theta_{ij}^{(q)}$ is used to shift the lag ($\tau$) between output channel $i$ & $j$ in mixture component $q$. This allows the model to capture time-delayed patterns between output channels.
+- $\phi_{ij}^{(q)}$ is the phase offset between the observed pattern between channels $i$ & $j$ in mixture component $q$. This allows the patterns to be shifted horizontally so that peaks and troughs can better match each other.
+
+MOSM is an incredibly flexible kernel, which allows it to pick up on patterns easily, but also increases the model's risk of overfitting to patterns observed in training data. The sheer number of parameters involved in the kernel also make optimization difficult.
+
+The authors also use two other multi-output kernels, SM-LMC and CSM, whose definitions are simply restricted versions of the MOSM kernel. The SM-IGP kernel can also be viewed as a constricted version of the MOSM kernel. The relationship between these three kernels and MOSM can be seen in the table below.\
+
+Table: Parametric relationships between the MOGP kernels and the MOSM kernel. {#tbl-mosm-relationships}
+
+| Model | $\alpha_{ij}^{(q)}$ | $\mu_{ij}^{(q)}$ | $\Sigma_{ij}^{(q)}$ | $\theta_{ij}^{(q)}$ | $\phi_{ij}^{(q)}$ |
+|:--------------|:--------------|:---------|:---------|:---------|:---------|
+| SM-IGP | $\omega_i\delta_{ij}$ | $\mu_q$ | $\Sigma_q$ | $0$ | $0$ |
+| SM-LMC | $\omega_{ij}^{(q)}$ | $\mu_q$ | $\Sigma_q$ | $0$ | $0$ |
+| CSM | $\sqrt{\omega_i^{(q)}\omega_j^{(q)}}$ | $\mu_q$ | $\Sigma_q$ | $0$ | -- |
