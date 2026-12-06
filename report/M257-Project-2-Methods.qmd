@@ -9,49 +9,54 @@ format: pdf
 
 
 ## Multi-Output-Gaussian Process
-The authors’ use a Multi-Output Gaussian Process (MOGP) to jointly model the 4 time series. Unlike a standard Gaussian process which models observations as functions over time independent of one another, MOGP allows for the values of the time series to influence one another. A MOGP takes the form:
+The authors use a Multi-Output Gaussian Process (MOGP) to jointly model the 4 time series. Unlike a standard Gaussian process which models observations as functions over time independent of one another, MOGP allows for the values of the time series to covary with one another. A MOGP takes the form:
 
 $$f(\textbf{x}) \sim \mathcal{GP}(\textbf{m(x)},\textbf{K(x,x')})$$
 where for $\textbf{x} \in \mathbb{R}^n$:\
-- $\textbf{x}$ denotes the input vector of times.\
-- $\textbf{m(x)}$ denotes the mean vector.\
+- $\textbf{x}$ denotes the input vector.\
+- $\textbf{m(x)}$ denotes the mean function.\
 - $\textbf{K(x,x')}$ denotes the multi-output covaraince kernel.\
 
-It is worth noting that the covariance structure for the MOGP is of the form:
+It is worth noting that the covariance structure for the MOGP models in this paper is of the form:
 
 $$ \mathbf{K}(x,x') =
 \begin{bmatrix}
-k_{11}(x,x') & k_{12}(x,x') & \cdots & k_{1n}(x,x') \\
-k_{21}(x,x') & k_{22}(x,x') & \cdots & k_{2n}(x,x') \\
-\vdots & \vdots & \ddots & \vdots \\
-k_{n1}(x,x') & k_{n2}(x,x') & \cdots & k_{nn}(x,x')
+k_{11}(x,x') & k_{12}(x,x') & k_{13}(x,x') & k_{14}(x,x') \\
+k_{21}(x,x') & k_{22}(x,x') & k_{23}(x,x') & k_{24}(x,x') \\
+k_{31}(x,x') & k_{32}(x,x') & k_{33}(x,x') & k_{34}(x,x') \\
+k_{41}(x,x') & k_{42}(x,x') & k_{43}(x,x') & k_{44}(x,x')
 \end{bmatrix},
 \qquad
 k_{ij}(x,x')
 =
 \operatorname{Cov}\!\left(f_i(x),f_j(x')\right)$$
-So now each entry in the matrix represents the covariance between function $i$ at time $x$ and function $j$ at time $x'$.
+Where each entry represents the covariance between function $i$ at time $x$ and function $j$ at time $x'$.
 
-The authors compare the use of 4 different (but related) covaraince kernels for their model. 
+In this paper the authors implicitly set the mean function of their Multi-Output Gaussian Process to be zero:
+$$\mathbf{m(x) = 0}.$$
+They then compare the use of 4 different (but related) covaraince kernels for their model. 
 
-A **stationary** kernel function is one which uses the input lag $\tau = x - x'$ as it's parameter.
 
-The authors discuss Bochner's Theorem, which through a fourier transform allows for a stationary kernel function to be specified in frequency-space by only requiring it to be positive since Bochner's theorem garuntees that the corresponding covariance function in the original domain is always positive definite. This theorem allows for less constraint when attempting to define an optimal covaraince function.
+## MOGP Kernels
 
-For the positive frequency-space covariance function ($k(\tau)$), the authors define the **Spectral Mixture Independent Gaussian Process Kernel** (SM-IGP), a mixture of $Q$ Gaussian radial basis functions, which are smooth functions yeilding stronger outputs for smaller values of $\tau$ (implies $x$ and $x'$ are closer together in time), and weaker outputs for larger values of $\tau$ (implies $x$ and $x'$ are further apart in time). This kernel takes the form:
+A **stationary** kernel function is one which uses the input lag $\tau = x - x'$ as its parameter.
+
+The authors apply Bochner's Theorem, which allows for a stationary kernel function to be constructed as the inverse Fourier transform of a nonnegative spectral density. Bochner's Theorem garuntees that the resulting covariance function in the original domain is always positive definite. This makes defining a valid covariance function simpler than trying to define a function in the original time-domain and checking for positive semi-definiteness.
+
+For the positive time-domain covariance function ($k(\tau)$), the authors define the **Spectral Mixture Independent Gaussian Process Kernel** (SM-IGP), a mixture of $Q$ Gaussian radial basis functions, which are smooth functions yeilding stronger outputs for smaller values of $\tau$ (implies $x$ and $x'$ are closer together), and weaker outputs for larger values of $\tau$ (implies $x$ and $x'$ are further apart). This kernel takes the form:
 
 $$k(\tau) = \sum_{q=1}^{Q} w_q \exp\left( -\frac{1}{2} \tau^{\top}\Sigma_q\tau \right)
 \cos\left( \mu_q^{\top}\tau \right).$$
-Where for all $Q, w_q, \mu_q, \sigma_i^{(q)} \in \mathbb{R}_+$:
+Where:
 
- - $Q$ is the number of frequency components in the mixture. Higher $Q$ allows for greater model flexibility and more recuring patterns to be represented.
- - $w_q$ is the weight or "importance" of component $q$ on the model covariance.
- - $\mu_q$ is the dominant frequency of component $q$. This controls how quickly the pattern represented by component $q$ repeats. Larger $\mu_q$ means the pattern repeats more often.
- - $\Sigma_q = \text{diag}(\sigma_1^{(q)},\sigma_2^{(q)},\cdots,\sigma_n^{(q)})$ controls the speed of decay of the pattern represented by component $q$ along each of the $n$ input dimensions.\
+ - $Q$ is the number of frequency components in the mixture. Higher $Q$ allows for greater model flexibility and more recurring patterns to be represented.
+ - $w_q \in \mathbb{R}_+$ is the weight or "importance" of component $q$ on the model covariance.
+ - $\mu_q \in \mathbb{R}$ is the dominant frequency of component $q$. This controls how quickly the pattern represented by component $q$ repeats. Larger $\mu_q$ means the pattern repeats more often.
+ - $\Sigma_q = \text{diag}(\sigma_1^{(q)},\sigma_2^{(q)},\cdots,\sigma_n^{(q)}) ,\sigma_i^{(q)} \in \mathbb{R}_+$ controls the speed of decay of the pattern represented by component $q$ along each of the $n$ input dimensions.\
 
-The SM-IGP kernel only has the capability to model each time series independently. The authors want a covaraince kernel that does not just independently model covariance between time points for each time series, but one that can also account for covaraince *between* each of the time series (Gold, NASDAQ, USD, Oil) across different (or similar) time inputs.
+The SM-IGP kernel only has the capability to model each time series independently. The authors want a covaraince kernel that does not just independently model covariance between time points for each time series, but one that can also account for covaraince *between* each of the time series (Gold, NASDAQ, USD, Oil) across different or similar time inputs.
 
-Using a multivariate extension of Bochner's Theorem known as Cramér's Theorem, they are able to derive a multivariate version of the SM-IGP kernel know as the **Multi-Output Spectral Mixture Kernel** (MOSM). This kernel is defined as:
+Using a multivariate extension of Bochner's Theorem known as Cramér's Theorem, a multivariate version of the SM-IGP kernel can be derived, known as the **Multi-Output Spectral Mixture Kernel** (MOSM). This kernel is defined as:
 
 $$ k_{ij}(\tau) = \sum_{q=1}^{Q}\alpha_{ij}^{(q)}\exp\left(-\frac{1}{2}\left(\tau+\theta_{ij}^{(q)}\right)^{\top}\Sigma_{ij}^{(q)}\left(\tau+\theta_{ij}^{(q)}\right)\right)\cos\left(
 \left(\tau+\theta_{ij}^{(q)}\right)^{\top}\mu_{ij}^{(q)}+\phi_{ij}^{(q)}\right).$$
@@ -68,10 +73,57 @@ MOSM is an incredibly flexible kernel, which allows it to pick up on patterns ea
 
 The authors also use two other multi-output kernels, SM-LMC and CSM, whose definitions are simply restricted versions of the MOSM kernel. The SM-IGP kernel can also be viewed as a constricted version of the MOSM kernel. The relationship between these three kernels and MOSM can be seen in the table below.\
 
-Table: Parametric relationships between the MOGP kernels and the MOSM kernel. {#tbl-mosm-relationships}
+Table: Parametric relationships between the other MOGP kernels and the MOSM kernel. {#tbl-mosm-relationships}
 
 | Model | $\alpha_{ij}^{(q)}$ | $\mu_{ij}^{(q)}$ | $\Sigma_{ij}^{(q)}$ | $\theta_{ij}^{(q)}$ | $\phi_{ij}^{(q)}$ |
 |:--------------|:--------------|:---------|:---------|:---------|:---------|
 | SM-IGP | $\omega_i\delta_{ij}$ | $\mu_q$ | $\Sigma_q$ | $0$ | $0$ |
 | SM-LMC | $\omega_{ij}^{(q)}$ | $\mu_q$ | $\Sigma_q$ | $0$ | $0$ |
-| CSM | $\sqrt{\omega_i^{(q)}\omega_j^{(q)}}$ | $\mu_q$ | $\Sigma_q$ | $0$ | -- |
+| CSM | $\sqrt{\omega_{ij}^{(q)}}$ | $\mu_q$ | $\Sigma_q$ | $0$ | -- |
+
+Where $\delta_{ij} = 1$ if $i = j$, and equals $0$ otherwise.
+
+## Parameter Initalization
+
+The authors fit the MOGP models to the 4 financial time series using the `MOGPTK` package in Python. To intitialize the parameters of each kernel, the authors employ Bayesian Nonparametric Spectral Estimation (BNSE). This method uses the observations to estimate power density curve for each of the financial time series. 
+
+Frequencies where the power density curve peaks represent large amounts of variation within a channel. The number of peaks, or spectral components, we choose to use in our model is $Q$, the number of mixture components. The frequency value at peak $q$ is used to initalize $\mu_{i}^{(q)}$. The height of peak $q$ is used to calculate the inital value for $\alpha_{i}^{(q)}$. The width of peak $q$ at half it's height is used to calculate the inital value for $\Sigma_{i}^{(q)}$. Once these parameters are obtained they can be used to initalize the cross-channel parameters.
+
+The paper and corresponding code documentation does not specifically mention how inter-channel delay parameter $\theta_{ij}^{(q)}$ or phase shift parameter $\phi_{ij}^{(q)}$ are initalized. We can imagine they are set to some default value via the `MOGPTK` package, and optimized from there.
+
+## Parameter Optimization
+
+Once parameter values for a kernel are initalized, the L-BFGS-B algorithm is used to optimize their values. This is done by minimizing the negative log marginal likelihood of the Gaussian Process:
+
+For 
+$$ \boldsymbol{\Theta} = \left\{ w_i^{(q)}, \mu_i^{(q)}, \Sigma_i^{(q)}, \theta_i^{(q)}, \phi_i^{(q)}, \sigma_{i,\mathrm{noise}}^2 \right\}_{i \in \{\text{Oil, NASDAQ, USD, Gold}\};\,q=1,\ldots,Q}$$
+The negative log marginal likelihood is given by
+$$\begin{align*}
+\mathcal{L}(\boldsymbol{\Theta}) &= -\log p\left( \mathbf{y} \mid \mathbf{x},\mathbf{i},\boldsymbol{\Theta} \right)\\
+\mathcal{L}(\boldsymbol{\Theta}) &= \frac{N}{2}\log(2\pi) + \frac{1}{2} \log\left| \mathbf{K}_{\mathbf{x},\mathbf{i},\boldsymbol{\Theta}} \right| + \frac{1}{2} \mathbf{y}^{\top} \mathbf{K}_{\mathbf{x},\mathbf{i},\boldsymbol{\Theta}}^{-1} \mathbf{y}.
+\end{align*}$$
+
+Where:
+
+ - $w_i^{(q)}, \mu_i^{(q)}, \Sigma_i^{(q)}, \theta_i^{(q)}, \text{and} \phi_i^{(q)}$ are the channel-specific parameters. 
+ - $\sigma_{i,\mathrm{noise}}^2$ is the observation-noise variance for channel $i$.
+ - $N$ is the total number of observations.
+ - $\mathbf{K}_{\mathbf{x},\mathbf{i},\boldsymbol{\Theta}}$ is the covariance
+matrix constructed from the observation times, channel labels, and current parameter values.
+
+The L-BFGS-B algorithim begins by evaluating $\mathcal{L}(\boldsymbol{\Theta})$ using the inital parameter values. Then the algorithm calculuates a new direction to step in based on the gradient evaluated at the current parameters, and the size of the step to take based on a line search. Once a step is taken, the likelihood is evaluated at the new parameter values and the process repeats until a local minimum, or maximum number of iterations, is reached. In this paper, the authors set the maximum number of iterations to 5000 steps.
+
+L-BFGS-B was chosen for a couple reasons. One, it is less computationally expensive than other optimization methods. It avoids storing the full Hessian matrix, which with this many parameters would be computationally taxing, and instead only uses information from the most recent steps to approximate the inverse Hessian. Secondly, it allows for bounds to be placed on parameters. This is important since as we defined earlier, some kernel parameters can only take on positive values.
+
+Once optimal parameter values are found, the model can be evaluated.
+
+## Model Evaluation
+
+Rather than a simple train/test split, the authors wish to see how the model performs both for imputing values when data points are missing at random, and when a larger consecutive chunk of the observations are missing. To test these scenarios simeltaneously, they withheld data from each financial series as follows:
+
+ - Oil: Observations between 2018-10-05 and 2018-12-31 were removed along with 30% of all observations at random.
+ - Gold: Observations between 2018-07-01 and 2018-10-01 were removed along with 60% of all observations at random.
+ - NASDAQ: Observations removed for an unspecified date interval, along with 60% of all observations at random.
+ - USD: 60% of observations removed at random.
+
+ Once the data was split into a training and testing set, the authors fit each model 5 times, potentially to account for the variation in model results caused by the parameter initalization and optimization methods. To compare model results they calculate and report the normalized Mean Absolute Error (nMAE) and normalized Root Mean Square Error (nRMSE) over each model's 5 trials. 
