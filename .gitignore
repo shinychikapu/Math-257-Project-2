@@ -20,3 +20,5 @@ slides/*_files/
 *.synctex.gz
 *.bbl
 .Rproj.user
+code/*.html
+code/*_files/
