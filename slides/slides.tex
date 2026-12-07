@@ -4,6 +4,7 @@
 \setbeamertemplate{footline}[frame number]
 
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{bm}           
@@ -102,23 +103,6 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Data Loading}
-  \large
-  \begin{itemize}
-    \item Adam Optimizer
-          \begin{itemize}
-            \item Performs well with high learning rates
-            \item Combination of Momentum and Root Mean Square Propagation optimizations
-            \item Uses learning rates for past gradients and magnitudes per parameter
-            \item Reduces oscillations
-            \item Bias Correction
-            \item Requires less hyperparameter tuning
-          \end{itemize}
-
-    \item Run five trials for consistency
-  \end{itemize}
-\end{frame}
-
 \begin{frame}{Data: Visualization}
   \centering
   \includegraphics[width=\textwidth]{paper_setup_data_mogptk.png}
@@ -129,11 +113,11 @@
 
 \begin{frame}{Methods: Multi-output Gaussian process}
   \[
-  \mathbf{f}(x) =
-  \begin{bmatrix}f_{\mathrm{Oil}}(x)\\ f_{\mathrm{NASDAQ}}(x)\\
-  f_{\mathrm{USD}}(x)\\ f_{\mathrm{Gold}}(x)\end{bmatrix},
-  \qquad
-  \mathbf{f}(x)\sim\mathcal{GP}\!\left(\mathbf{m(x)},\mathbf{K}(x,x')\right)
+    \mathbf{f}(x) =
+    \begin{bmatrix}f_{\mathrm{Oil}}(x) \\ f_{\mathrm{NASDAQ}}(x)\\
+      f_{\mathrm{USD}}(x) \\ f_{\mathrm{Gold}}(x)\end{bmatrix},
+    \qquad
+    \mathbf{f}(x)\sim\mathcal{GP}\!\left(\mathbf{m(x)},\mathbf{K}(x,x')\right)
   \]
   \begin{itemize}
     \item Mean function: $\mathbf{m(x)}=\mathbf{0}$
@@ -142,29 +126,29 @@
 
 \begin{frame}{Methods: Multi-output Gaussian process}
   \[
- \mathbf{K}(x,x') =
-\begin{bmatrix}
-k_{GG}(x,x') & k_{GO}(x,x') & k_{GN}(x,x') & k_{GU}(x,x') \\
-k_{OG}(x,x') & k_{OO}(x,x') & k_{ON}(x,x') & k_{OU}(x,x') \\
-k_{NG}(x,x') & k_{NO}(x,x') & k_{NN}(x,x') & k_{NU}(x,x') \\
-k_{UG}(x,x') & k_{UO}(x,x') & k_{UN}(x,x') & k_{UU}(x,x')
-\end{bmatrix},
-k_{ij}(x,x') =
-\operatorname{Cov}\!\left(f_i(x),f_j(x')\right) \]
+    \mathbf{K}(x,x') =
+    \begin{bmatrix}
+      k_{GG}(x,x') & k_{GO}(x,x') & k_{GN}(x,x') & k_{GU}(x,x') \\
+      k_{OG}(x,x') & k_{OO}(x,x') & k_{ON}(x,x') & k_{OU}(x,x') \\
+      k_{NG}(x,x') & k_{NO}(x,x') & k_{NN}(x,x') & k_{NU}(x,x') \\
+      k_{UG}(x,x') & k_{UO}(x,x') & k_{UN}(x,x') & k_{UU}(x,x')
+    \end{bmatrix},
+    k_{ij}(x,x') =
+    \operatorname{Cov}\!\left(f_i(x),f_j(x')\right) \]
 
-\begin{itemize}
+  \begin{itemize}
     \item $i=j$: covariance within one financial series
     \item $i\ne j$: cross-covariance between two financial series
-\end{itemize}
-  
+  \end{itemize}
+
 \end{frame}
 
 \begin{frame}{Methods: Bochner's Theorem}
   \[
-  k(\tau)=\int_{\mathbb{R}}S(\omega)\exp\!\left(2\pi i\,\omega^{\top}\tau\right)\,d\omega
+    k(\tau)=\int_{\mathbb{R}}S(\omega)\exp\!\left(2\pi i\,\omega^{\top}\tau\right)\,d\omega
   \]
   \[
-  S(\omega)=\int_{\mathbb{R}}k(\tau)\exp\!\left(-2\pi i\,\omega^{\top}\tau\right)\,d\tau
+    S(\omega)=\int_{\mathbb{R}}k(\tau)\exp\!\left(-2\pi i\,\omega^{\top}\tau\right)\,d\tau
   \]
   \begin{itemize}
     \item Stationary kernel: depends on the lag $\tau = x - x'$
@@ -175,9 +159,9 @@ k_{ij}(x,x') =
 
 \begin{frame}{Methods: SM-IGP Kernel}
   \[
-  k(\tau)=\sum_{q=1}^{Q}w_q
-  \exp\!\left(-\frac{1}{2}\tau^{\top}\Sigma_q\tau\right)
-  \cos\!\left(\mu_q^{\top}\tau\right)
+    k(\tau)=\sum_{q=1}^{Q}w_q
+    \exp\!\left(-\frac{1}{2}\tau^{\top}\Sigma_q\tau\right)
+    \cos\!\left(\mu_q^{\top}\tau\right)
   \]
   \begin{itemize}
     \item $Q$: number of frequency components
@@ -190,13 +174,13 @@ k_{ij}(x,x') =
 
 \begin{frame}{Methods: MOSM Kernel}
   \[
-  k_{ij}(\tau)=\sum_{q=1}^{Q}\alpha_{ij}^{(q)}
-  \exp\!\left[-\frac{1}{2}(\tau+\theta_{ij}^{(q)})^{\top}
-  \Sigma_{ij}^{(q)}(\tau+\theta_{ij}^{(q)})\right]
+    k_{ij}(\tau)=\sum_{q=1}^{Q}\alpha_{ij}^{(q)}
+    \exp\!\left[-\frac{1}{2}(\tau+\theta_{ij}^{(q)})^{\top}
+      \Sigma_{ij}^{(q)}(\tau+\theta_{ij}^{(q)})\right]
   \]
   \[
-  \hspace{15mm}\times\cos\!\left((\tau+\theta_{ij}^{(q)})^{\top}
-  \mu_{ij}^{(q)}+\phi_{ij}^{(q)}\right)
+    \hspace{15mm}\times\cos\!\left((\tau+\theta_{ij}^{(q)})^{\top}
+    \mu_{ij}^{(q)}+\phi_{ij}^{(q)}\right)
   \]
   \begin{itemize}
     \item $\alpha$: relationship magnitude
@@ -211,11 +195,11 @@ k_{ij}(x,x') =
   \scriptsize
   \begin{tabular}{lccccc}
     \toprule
-    Model & $\alpha_{ij}^{(q)}$ & $\mu_{ij}^{(q)}$ & $\Sigma_{ij}^{(q)}$ & $\theta_{ij}^{(q)}$ & $\phi_{ij}^{(q)}$\\
+    Model  & $\alpha_{ij}^{(q)}$         & $\mu_{ij}^{(q)}$ & $\Sigma_{ij}^{(q)}$ & $\theta_{ij}^{(q)}$ & $\phi_{ij}^{(q)}$ \\
     \midrule
-    SM-IGP & $\omega_i^{(q)}\delta_{ij}$ & $\mu_q$ & $\Sigma_q$ & $0$ & $0$\\
-    SM-LMC & $\omega_{ij}^{(q)}$ & $\mu_q$ & $\Sigma_q$ & $0$ & $0$\\
-    CSM    & $\sqrt{\omega_{ij}^{(q)}}$ & $\mu_q$ & $\Sigma_q$ & $0$ & $-$\\
+    SM-IGP & $\omega_i^{(q)}\delta_{ij}$ & $\mu_q$          & $\Sigma_q$          & $0$                 & $0$               \\
+    SM-LMC & $\omega_{ij}^{(q)}$         & $\mu_q$          & $\Sigma_q$          & $0$                 & $0$               \\
+    CSM    & $\sqrt{\omega_{ij}^{(q)}}$  & $\mu_q$          & $\Sigma_q$          & $0$                 & $-$               \\
     \bottomrule
   \end{tabular}
   \vspace{5mm}
@@ -229,11 +213,11 @@ k_{ij}(x,x') =
 
 \begin{frame}{Methods: Parameter Initialization (BNSE)}
   \[
-  \text{observed channel data}
-  \quad\xrightarrow{\ \mathrm{BNSE}\ }\quad
-  \widehat{S}_i(\omega)
-  \quad\xrightarrow{\ \text{peaks}\ }\quad
-  \left\{\mu_i^{(q)},\ \alpha_i^{(q)},\ \Sigma_i^{(q)}\right\}
+    \text{observed channel data}
+    \quad\xrightarrow{\ \mathrm{BNSE}\ }\quad
+    \widehat{S}_i(\omega)
+    \quad\xrightarrow{\ \text{peaks}\ }\quad
+    \left\{\mu_i^{(q)},\ \alpha_i^{(q)},\ \Sigma_i^{(q)}\right\}
   \]
   \begin{itemize}
     \item Peak location $\longrightarrow$ initial frequency $\mu_i^{(q)}$
@@ -250,10 +234,10 @@ k_{ij}(x,x') =
   \[ \boldsymbol{\Theta} = \left\{ w_i^{(q)}, \mu_i^{(q)}, \Sigma_i^{(q)}, \theta_i^{(q)}, \phi_i^{(q)}, \sigma_{i,\mathrm{noise}}^2 \right\}_{i \in \{\text{Oil, NASDAQ, USD, Gold}\};\,q=1,\ldots,Q}\]
   The negative log marginal likelihood of the GP is:
   \[
-  \mathcal{L}(\boldsymbol{\Theta})
-  =-\log p(\mathbf{y}\mid\mathbf{x},\mathbf{i},\boldsymbol{\Theta})=
-  \frac{N}{2}\log(2\pi)+\frac{1}{2}\log\left|\mathbf{K}_{\mathbf{x},\mathbf{i},\boldsymbol{\Theta}}\right|
-  +\frac{1}{2}\mathbf{y}^{\top}\mathbf{K}_{\mathbf{x},\mathbf{i},\boldsymbol{\Theta}}^{-1}\mathbf{y}
+    \mathcal{L}(\boldsymbol{\Theta})
+    =-\log p(\mathbf{y}\mid\mathbf{x},\mathbf{i},\boldsymbol{\Theta})=
+    \frac{N}{2}\log(2\pi)+\frac{1}{2}\log\left|\mathbf{K}_{\mathbf{x},\mathbf{i},\boldsymbol{\Theta}}\right|
+    +\frac{1}{2}\mathbf{y}^{\top}\mathbf{K}_{\mathbf{x},\mathbf{i},\boldsymbol{\Theta}}^{-1}\mathbf{y}
   \]
   \begin{itemize}
     \item $N$: total number of observations
@@ -264,26 +248,19 @@ k_{ij}(x,x') =
 
 \begin{frame}{Methods: L-BFGS-B Optimization}
   \[
-  \boldsymbol{\Theta}^{(0)}
-  \;\longrightarrow\;
-  \nabla\mathcal{L}(\boldsymbol{\Theta})
-  \;\longrightarrow\;
-  \text{smart step}
-  \;\longrightarrow\;
-  \boldsymbol{\Theta}^{(1)}
-  \;\longrightarrow\;\cdots
+    \boldsymbol{\Theta}^{(0)}
+    \;\longrightarrow\;
+    \nabla\mathcal{L}(\boldsymbol{\Theta})
+    \;\longrightarrow\;
+    \text{smart step}
+    \;\longrightarrow\;
+    \boldsymbol{\Theta}^{(1)}
+    \;\longrightarrow\;\cdots
   \]
   \begin{itemize}
     \item Limited-memory approximation to the inverse Hessian
     \item Bounds support positive kernel and noise parameters
     \item Stop at local minimum or the iteration limit (5000)
-  \end{itemize}
-\end{frame}
-
-\begin{frame}{Methods: }
-  \begin{itemize}
-    \item Gaussian Process Imputation
-    \item Model selection and evaluation
   \end{itemize}
 \end{frame}
 
@@ -376,10 +353,46 @@ k_{ij}(x,x') =
   \end{minipage}
 \end{frame}
 
-\begin{frame}{Paper results}
+\begin{frame}{Channel Correlations: Paper vs Replication}
+  \centering\small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{l cc@{\hspace{1.5em}} cccc}
+    \toprule
+                 & \multicolumn{2}{c}{\textbf{Paper}} & \multicolumn{4}{c}{\textbf{Replication}}                                               \\
+    \cmidrule(r{1.5em}){2-3} \cmidrule(l){4-7}
+                 & Empirical                          & MOSM                                     & Empirical & Empirical & Empirical & MOSM    \\
+    Pair         & (prices)                           & kernel                                   & (prices,  & (prices,  & (log +    & kernel  \\
+                 &                                    &                                          & 2015--18) & 2017--18) & detrend,  & (best   \\
+                 &                                    &                                          &           &           & 2017--18) & trial)  \\
+    \midrule
+    Oil--NASDAQ  & 0.8                                & 0.3                                      & 0.82      & 0.88      & $-0.05$   & $-0.25$ \\
+    Gold--Oil    & 0.3                                & 0.5                                      & 0.29      & 0.05      & 0.03      & $-0.45$ \\
+    Gold--NASDAQ & 0.4                                & $-0.1$                                   & 0.40      & 0.08      & 0.75      & 0.73    \\
+    Gold--USD    & $-0.1$                             & $-0.5$                                   & $-0.13$   & $-0.86$   & $-0.68$   & $-0.39$ \\
+    Oil--USD     & 0.0                                & $-0.4$                                   & 0.02      & 0.04      & $-0.19$   & $-0.10$ \\
+    NASDAQ--USD  & 0.3                                & $-0.3$                                   & 0.31      & $-0.05$   & $-0.47$   & 0.03    \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
 
-  \vspace{2mm}
-  \includegraphics[width=0.78\textwidth]{paper_fit_mosm.png}
+\begin{frame}{Conclusion: Paper vs Replication Results}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth} >{\raggedright\arraybackslash}p{0.37\textwidth} >{\raggedright\arraybackslash}p{0.40\textwidth}@{}}
+    \toprule
+                                        & \textbf{Paper results}                                                                 & \textbf{Replication results}                 \\
+    \midrule
+    Best model                          & MOSM (nMAE $1.8 \times 10^{-2}$), then CSM;
+    independent SM worst                & Independent \textbf{SM} best (nMAE $2.35 \times 10^{-2}$);
+    MOSM and CSM worse                                                                                                                                                          \\
+    Multi-output                        & Sharing information across markets improves imputation                                 & No reliable gain; the authors' own notebooks
+    also rank SM first                                                                                                                                                          \\
+    Stability                           & Small spread over 5 trials (MOSM $\pm 0.1$)                                            & MOSM and CSM vary a lot between trials
+    (MOSM $\pm 2.04$)                                                                                                                                                           \\
+    Correlations                        & MOSM recovers the main links (oil-NASDAQ, gold-oil),
+    USD negative with all other markets & Links flip sign between trials, only gold-USD and oil-USD stay negative in every trial                                                \\
+    \bottomrule
+  \end{tabular}
 \end{frame}
 
 \begin{frame}{References}
