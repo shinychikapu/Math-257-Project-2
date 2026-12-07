@@ -7,7 +7,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{bm}           
-% Figures and tables are written by the last cell of code/mogptk_gonu_example.ipynb
+% Figures and tables are written by the last cell of code/mogptk_paper_setup.ipynb (prefix paper_setup_)
 \graphicspath{{../output/figures/}}
 
 \title{Replicating \emph{Gaussian Process Imputation of Multiple Financial Series}}
@@ -17,7 +17,7 @@
 
 \newcommand{\fitnote}{\scriptsize Best trial (lowest MAPE, bold) shown. Black: training points; red: held-out points;
   dotted blue: posterior mean with 95\% band; shaded: removed ranges. MAE, RMSE in original units;
-  ``std'' = spread across the 4 channels.}
+  nMAE = MAE / mean of the true test values; ``std'' = spread across the 4 channels.}
 
 \begin{document}
 
@@ -29,7 +29,7 @@
   \begin{enumerate}
     \item Introduction
     \item Data
-    \item Method
+    \item Methods
     \item Results
     \item Conclusion
   \end{enumerate}
@@ -39,9 +39,9 @@
   \large
   \begin{itemize}
     \item We analyzed a paper written by Taco de Wolff et al.
-      \begin{itemize}
-        \item ``Gaussian Process Imputation of Multiple Financial Series''
-      \end{itemize}
+          \begin{itemize}
+            \item ``Gaussian Process Imputation of Multiple Financial Series''
+          \end{itemize}
 
     \item Multiple Output Gaussian Process to model dependencies in the patterns of different financial time series
 
@@ -55,23 +55,23 @@
   \large
   \begin{itemize}
     \item Gold: LBMA Gold Price (Daily, 10:30 AM, USD)
-      \begin{itemize}
-        \item Source: Federal Reserve Bank of St. Louis (FRED)
-      \end{itemize}
+          \begin{itemize}
+            \item Source: Federal Reserve Bank of St. Louis (FRED)
+          \end{itemize}
     \item Oil: Europe Brent Spot Price FOB (Dollars per Barrel)
-      \begin{itemize}
-        \item Source: U.S. Energy Information Administration
-      \end{itemize}
+          \begin{itemize}
+            \item Source: U.S. Energy Information Administration
+          \end{itemize}
 
     \item Nasdaq Adjusted Closing Price (Daily)
-      \begin{itemize}
-        \item Source: Yahoo Finance Historical Data
-      \end{itemize}
+          \begin{itemize}
+            \item Source: Yahoo Finance Historical Data
+          \end{itemize}
 
     \item USD Index: Trade-Weighted Broad Currency Index
-      \begin{itemize}
-        \item Source: Federal Reserve Bank of St. Louis (FRED)
-      \end{itemize}
+          \begin{itemize}
+            \item Source: Federal Reserve Bank of St. Louis (FRED)
+          \end{itemize}
   \end{itemize}
 \end{frame}
 
@@ -81,24 +81,24 @@
     \item Prices between January 2017 and December 2018
 
     \item Log Transformations
-      \begin{itemize}
-        \item Smoothing
-        \item Prevents missing data
-      \end{itemize}
+          \begin{itemize}
+            \item Smoothing
+            \item Prevents missing data
+          \end{itemize}
 
     \item Removal of Data
-      \begin{itemize}
-        \item 30\% (Oil) or 60\% (Gold, NASDAQ, USD)
           \begin{itemize}
-            \item Paper Difference to Code Given
+            \item 30\% (Oil) or 60\% (Gold, NASDAQ, USD)
+                  \begin{itemize}
+                    \item Paper Difference to Code Given
+                  \end{itemize}
+            \item Avoid sensor failure
           \end{itemize}
-        \item Avoid sensor failure
-      \end{itemize}
 
     \item Variables of Interest
-      \begin{itemize}
-        \item Overall prices of each market themselves and time
-      \end{itemize}
+          \begin{itemize}
+            \item Overall prices of each market themselves and time
+          \end{itemize}
   \end{itemize}
 \end{frame}
 
@@ -106,103 +106,126 @@
   \large
   \begin{itemize}
     \item Adam Optimizer
-      \begin{itemize}
-        \item Performs well with high learning rates
-        \item Combination of Momentum and Root Mean Square Propagation optimizations
-        \item Uses learning rates for past gradients and magnitudes per parameter
-        \item Reduces oscillations
-        \item Bias Correction
-        \item Requires less hyperparameter tuning
-      \end{itemize}
+          \begin{itemize}
+            \item Performs well with high learning rates
+            \item Combination of Momentum and Root Mean Square Propagation optimizations
+            \item Uses learning rates for past gradients and magnitudes per parameter
+            \item Reduces oscillations
+            \item Bias Correction
+            \item Requires less hyperparameter tuning
+          \end{itemize}
 
     \item Run five trials for consistency
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Data}
+\begin{frame}{Data: Visualization}
   \centering
-  \includegraphics[width=0.95\textwidth]{data_prices.png}
-
-  \footnotesize Weekly prices, 2015--2018. Shaded: ranges the replication code holds out for testing.
-\end{frame}
-
-\begin{frame}{Data}
-  \centering
-  \includegraphics[width=\textwidth]{data_mogptk.png}
+  \includegraphics[width=\textwidth]{paper_setup_data_mogptk.png}
 
   \footnotesize Black: training weeks; red: held-out weeks inside the removed ranges (shaded). Each trial then removes a further 30\% of oil and 60\% of the other weeks at random.
 \end{frame}
 
+\begin{frame}{Methods: }
+  \begin{itemize}
+    \item Gaussian Process Imputation
+    \item Model selection and evaluation
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Replication Setup}
+  \begin{itemize}
+    \item Parameter Initialization: Bayesian non-parametric spectral estimation (BNSE)
+    \item Optimizer:  Limited-memory Broyden–Fletcher–Goldfarb–Shanno (L-BFGS) with strong-Wolfe line search, at most 5000 iterations (L-BFGS with Bounds is used in the paper but the package didn't support it)
+    \item Metrics:
+          \begin{itemize}
+            \item Normalised mean absolute error (nMAE): $\text{nMAE} = \frac{\text{MAE}}{\text{mean of the true test values}}$
+            \item Mean absolute error (MAE): $\text{MAE} = \frac{1}{n} \sum_{i=1}^{n} |y_i - \hat{y}_i|$
+            \item Root mean squared error (RMSE): $\text{RMSE} = \sqrt{\frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2}$
+            \item Mean absolute percentage error (MAPE): $\text{MAPE} = \frac{1}{n} \sum_{i=1}^{n} \left| \frac{y_i - \hat{y}_i}{y_i} \right| \times 100\%$
+          \end{itemize}
+  \end{itemize}
+\end{frame}
+
 \begin{frame}{Replication Result: MOSM}
   \centering\footnotesize
-  \input{../output/tables/mosm.tex}
+  \input{../output/tables/paper_setup_mosm.tex}
 
   \vspace{2mm}
-  \includegraphics[width=\textwidth]{fit_mosm.png}
+  \includegraphics[width=0.78\textwidth]{paper_setup_fit_mosm.png}
 
   \fitnote
 \end{frame}
 
-\begin{frame}{Replication Result: MOSM correlation between channels}
+\begin{frame}{Replication vs Paper Fit for MOSM}
   \centering
-  \includegraphics[height=0.72\textheight]{corr_mosm.png}
+  {\small\textbf{Replication} (best of 5 trials, 2017--2018)}\\[1mm]
+  \includegraphics[height=0.35\textheight]{paper_setup_fit_mosm.png}
 
-  \footnotesize \texttt{plot\_correlation()}: correlation between the channels implied by the best MOSM kernel,
-  evaluated at lag zero.
+  \vspace{2mm}
+  {\small\textbf{Paper} (de Wolff et al., Fig.~1)}\\[1mm]
+  \includegraphics[height=0.35\textheight]{paper_fit_mosm.png}
 \end{frame}
 
 \begin{frame}{Replication Result: CSM}
   \centering\footnotesize
-  \input{../output/tables/csm.tex}
+  \input{../output/tables/paper_setup_csm.tex}
 
   \vspace{2mm}
-  \includegraphics[width=\textwidth]{fit_csm.png}
+  \includegraphics[width=0.78\textwidth]{paper_setup_fit_csm.png}
 
   \fitnote
 \end{frame}
 
 \begin{frame}{Replication Result: SM-LMC}
   \centering\footnotesize
-  \input{../output/tables/smlmc.tex}
+  \input{../output/tables/paper_setup_smlmc.tex}
 
   \vspace{2mm}
-  \includegraphics[width=\textwidth]{fit_smlmc.png}
+  \includegraphics[width=0.78\textwidth]{paper_setup_fit_smlmc.png}
 
   \fitnote
 \end{frame}
 
 \begin{frame}{Replication Result: SM (independent channels)}
   \centering\footnotesize
-  \input{../output/tables/sm.tex}
+  \input{../output/tables/paper_setup_sm.tex}
 
   \vspace{2mm}
-  \includegraphics[width=\textwidth]{fit_sm.png}
+  \includegraphics[width=0.78\textwidth]{paper_setup_fit_sm.png}
 
   \fitnote
 \end{frame}
 
-\begin{frame}{Replication Result}
-  \centering
-  \input{../output/tables/results.tex}
+\begin{frame}{Replication vs Paper Result}
+  \centering\small
+  \begin{tabular}{lcc@{\hspace{2.5em}}cc}
+    \toprule
+                        & \multicolumn{2}{c}{\textbf{Replication} (5 trials)}
+                        & \multicolumn{2}{c}{\textbf{Paper} (Table 2)}                                                                                             \\
+    \cmidrule(r{2.5em}){2-3} \cmidrule(l){4-5}
+    Model               & nMAE ($\times 10^{-2}$)                             & MAPE (\%)                  & nMAE ($\times 10^{-2}$)  & nRMSE ($\times 10^{-2}$)   \\
+    \midrule
+    SM-IGP (univariate) & {\boldmath$2.35 \pm 0.19$}                          & {\boldmath$2.27 \pm 0.18$} & $2.817 \pm 0.000$        & $5.071 \pm 0.000$          \\
+    SM-LMC              & $3.66 \pm 0.67$                                     & $3.52 \pm 0.64$            & $2.5 \pm 0.4$            & $3.4 \pm 0.6$              \\
+    CSM                 & $4.52 \pm 1.81$                                     & $4.28 \pm 1.72$            & $1.88 \pm 0.02$          & {\boldmath$2.44 \pm 0.06$} \\
+    MOSM                & $3.59 \pm 2.04$                                     & $3.43 \pm 1.90$            & {\boldmath$1.8 \pm 0.1$} & $2.6 \pm 0.4$              \\
+    \bottomrule
+  \end{tabular}
 
-  \vspace{4mm}
-  \footnotesize Mean $\pm$ sd over the 3 trials. MAE and RMSE are in original units, averaged over the 4 series
-  (dollars and index points are mixed); MAPE in \%.
-  \textbf{Bold}: lowest.
+  \vspace{5mm}
+  \begin{minipage}{0.9\textwidth}
+    \footnotesize
+    Mean $\pm$ sd over trials. nMAE = MAE / mean of the true test values (the paper's metric); MAPE in \%.
+    \textbf{Bold}: lowest in each column.\\[2pt]
+    Replication: best model is \textbf{SM-IGP}. Paper: best is \textbf{MOSM} (nMAE) and \textbf{CSM} (nRMSE).
+  \end{minipage}
 \end{frame}
 
 \begin{frame}{Paper results}
-  \centering
-  \begin{tabular}{lcc}
-    \toprule
-    Model               & nMAE ($\times 10^{-2}$)  & nRMSE ($\times 10^{-2}$)   \\
-    \midrule
-    SM-IGP (univariate) & $2.817 \pm 0.000$        & $5.071 \pm 0.000$          \\
-    SM-LMC              & $2.5 \pm 0.4$            & $3.4 \pm 0.6$              \\
-    CSM                 & $1.88 \pm 0.02$          & {\boldmath$2.44 \pm 0.06$} \\
-    MOSM                & {\boldmath$1.8 \pm 0.1$} & $2.6 \pm 0.4$              \\
-    \bottomrule
-  \end{tabular}
+
+  \vspace{2mm}
+  \includegraphics[width=0.78\textwidth]{paper_fit_mosm.png}
 \end{frame}
 
 \begin{frame}{References}
