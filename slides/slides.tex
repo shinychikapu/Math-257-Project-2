@@ -330,25 +330,25 @@
 
 \begin{frame}{Replication vs Paper Result}
   \centering\small
-  \begin{tabular}{lcc@{\hspace{2.5em}}cc}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lcc@{\hspace{1.5em}}cc}
     \toprule
                         & \multicolumn{2}{c}{\textbf{Replication} (5 trials)}
                         & \multicolumn{2}{c}{\textbf{Paper} (Table 2)}                                                                                             \\
-    \cmidrule(r{2.5em}){2-3} \cmidrule(l){4-5}
-    Model               & nMAE ($\times 10^{-2}$)                             & MAPE (\%)                  & nMAE ($\times 10^{-2}$)  & nRMSE ($\times 10^{-2}$)   \\
+    \cmidrule(r{1.5em}){2-3} \cmidrule(l){4-5}
+    Model               & nMAE                                                & nRMSE                      & nMAE                     & nRMSE                      \\
     \midrule
-    SM-IGP (univariate) & {\boldmath$2.35 \pm 0.19$}                          & {\boldmath$2.27 \pm 0.18$} & $2.817 \pm 0.000$        & $5.071 \pm 0.000$          \\
-    SM-LMC              & $3.66 \pm 0.67$                                     & $3.52 \pm 0.64$            & $2.5 \pm 0.4$            & $3.4 \pm 0.6$              \\
-    CSM                 & $4.52 \pm 1.81$                                     & $4.28 \pm 1.72$            & $1.88 \pm 0.02$          & {\boldmath$2.44 \pm 0.06$} \\
-    MOSM                & $3.59 \pm 2.04$                                     & $3.43 \pm 1.90$            & {\boldmath$1.8 \pm 0.1$} & $2.6 \pm 0.4$              \\
+    SM-IGP (univariate) & {\boldmath$2.35 \pm 0.19$}                          & {\boldmath$3.17 \pm 0.29$} & $2.817 \pm 0.000$        & $5.071 \pm 0.000$          \\
+    SM-LMC              & $3.66 \pm 0.67$                                     & $5.30 \pm 1.31$            & $2.5 \pm 0.4$            & $3.4 \pm 0.6$              \\
+    CSM                 & $4.52 \pm 1.81$                                     & $6.55 \pm 3.24$            & $1.88 \pm 0.02$          & {\boldmath$2.44 \pm 0.06$} \\
+    MOSM                & $3.59 \pm 2.04$                                     & $5.52 \pm 4.09$            & {\boldmath$1.8 \pm 0.1$} & $2.6 \pm 0.4$              \\
     \bottomrule
   \end{tabular}
 
   \vspace{5mm}
   \begin{minipage}{0.9\textwidth}
     \footnotesize
-    Mean $\pm$ sd over trials. nMAE = MAE / mean of the true test values (the paper's metric); MAPE in \%.
-    \textbf{Bold}: lowest in each column.\\[2pt]
+    All values $\times 10^{-2}$, mean $\pm$ sd over trials.\\[2pt]
     Replication: best model is \textbf{SM-IGP}. Paper: best is \textbf{MOSM} (nMAE) and \textbf{CSM} (nRMSE).
   \end{minipage}
 \end{frame}

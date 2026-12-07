@@ -22,3 +22,4 @@ slides/*_files/
 .Rproj.user
 code/*.html
 code/*_files/
+output/models/
