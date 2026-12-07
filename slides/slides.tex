@@ -4,6 +4,7 @@
 \setbeamertemplate{footline}[frame number]
 
 \usepackage{booktabs}
+\usepackage{array}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{bm}           
@@ -99,23 +100,6 @@
           \begin{itemize}
             \item Overall prices of each market themselves and time
           \end{itemize}
-  \end{itemize}
-\end{frame}
-
-\begin{frame}{Data Loading}
-  \large
-  \begin{itemize}
-    \item Adam Optimizer
-          \begin{itemize}
-            \item Performs well with high learning rates
-            \item Combination of Momentum and Root Mean Square Propagation optimizations
-            \item Uses learning rates for past gradients and magnitudes per parameter
-            \item Reduces oscillations
-            \item Bias Correction
-            \item Requires less hyperparameter tuning
-          \end{itemize}
-
-    \item Run five trials for consistency
   \end{itemize}
 \end{frame}
 
@@ -222,10 +206,42 @@
   \end{minipage}
 \end{frame}
 
-\begin{frame}{Paper results}
+\begin{frame}{Channel Correlations: Paper vs Replication}
+  \centering\small
+  \begin{tabular}{l cc@{\hspace{2em}} ccc}
+    \toprule
+                 & \multicolumn{2}{c}{\textbf{Paper}} & \multicolumn{3}{c}{\textbf{Replication}}                                       \\
+    \cmidrule(r{2em}){2-3} \cmidrule(l){4-6}
+                 & Empirical                          & MOSM                                     & Empirical & Empirical & MOSM kernel \\
+    Pair         & (prices)                           & kernel                                   & (prices,  & (prices,  & (best       \\
+                 &                                    &                                          & 2015--18) & 2017--18) & trial)      \\
+    \midrule
+    Oil--NASDAQ  & 0.8                                & 0.3                                      & 0.82      & 0.88      & $-0.25$     \\
+    Gold--Oil    & 0.3                                & 0.5                                      & 0.29      & 0.05      & $-0.45$     \\
+    Gold--NASDAQ & 0.4                                & $-0.1$                                   & 0.40      & 0.08      & 0.73        \\
+    Gold--USD    & $-0.1$                             & $-0.5$                                   & $-0.13$   & $-0.86$   & $-0.39$     \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
 
-  \vspace{2mm}
-  \includegraphics[width=0.78\textwidth]{paper_fit_mosm.png}
+\begin{frame}{Conclusion: Paper vs Replication Results}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth} >{\raggedright\arraybackslash}p{0.37\textwidth} >{\raggedright\arraybackslash}p{0.40\textwidth}@{}}
+    \toprule
+                                        & \textbf{Paper results}                                                                 & \textbf{Replication results}                 \\
+    \midrule
+    Best model                          & MOSM (nMAE $1.8 \times 10^{-2}$), then CSM;
+    independent SM worst                & Independent \textbf{SM} best (nMAE $2.35 \times 10^{-2}$);
+    MOSM and CSM worse                                                                                                                                                          \\
+    Multi-output                        & Sharing information across markets improves imputation                                 & No reliable gain; the authors' own notebooks
+    also rank SM first                                                                                                                                                          \\
+    Stability                           & Small spread over 5 trials (MOSM $\pm 0.1$)                                            & MOSM and CSM vary a lot between trials
+    (MOSM $\pm 2.04$)                                                                                                                                                           \\
+    Correlations                        & MOSM recovers the main links (oil-NASDAQ, gold-oil),
+    USD negative with all other markets & Links flip sign between trials, only gold-USD and oil-USD stay negative in every trial                                                \\
+    \bottomrule
+  \end{tabular}
 \end{frame}
 
 \begin{frame}{References}
