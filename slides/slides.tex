@@ -36,14 +36,86 @@
 \end{frame}
 
 \begin{frame}{Introduction}
+  \large
   \begin{itemize}
-    \item Todo
+    \item We analyzed a paper written by Taco de Wolff et al.
+      \begin{itemize}
+        \item ``Gaussian Process Imputation of Multiple Financial Series''
+      \end{itemize}
+
+    \item Multiple Output Gaussian Process to model dependencies in the patterns of different financial time series
+
+    \item Different markets may be affected by some of the same patterns or latent variables
+
+    \item Can a change in one market signal change in another market?
   \end{itemize}
 \end{frame}
 
 \begin{frame}{Data: the GONU dataset}
+  \large
   \begin{itemize}
-    \item To do
+    \item Gold: LBMA Gold Price (Daily, 10:30 AM, USD)
+      \begin{itemize}
+        \item Source: Federal Reserve Bank of St. Louis (FRED)
+      \end{itemize}
+    \item Oil: Europe Brent Spot Price FOB (Dollars per Barrel)
+      \begin{itemize}
+        \item Source: U.S. Energy Information Administration
+      \end{itemize}
+
+    \item Nasdaq Adjusted Closing Price (Daily)
+      \begin{itemize}
+        \item Source: Yahoo Finance Historical Data
+      \end{itemize}
+
+    \item USD Index: Trade-Weighted Broad Currency Index
+      \begin{itemize}
+        \item Source: Federal Reserve Bank of St. Louis (FRED)
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Data Cont'd}
+  \large
+  \begin{itemize}
+    \item Prices between January 2017 and December 2018
+
+    \item Log Transformations
+      \begin{itemize}
+        \item Smoothing
+        \item Prevents missing data
+      \end{itemize}
+
+    \item Removal of Data
+      \begin{itemize}
+        \item 30\% (Oil) or 60\% (Gold, NASDAQ, USD)
+          \begin{itemize}
+            \item Paper Difference to Code Given
+          \end{itemize}
+        \item Avoid sensor failure
+      \end{itemize}
+
+    \item Variables of Interest
+      \begin{itemize}
+        \item Overall prices of each market themselves and time
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Data Loading}
+  \large
+  \begin{itemize}
+    \item Adam Optimizer
+      \begin{itemize}
+        \item Performs well with high learning rates
+        \item Combination of Momentum and Root Mean Square Propagation optimizations
+        \item Uses learning rates for past gradients and magnitudes per parameter
+        \item Reduces oscillations
+        \item Bias Correction
+        \item Requires less hyperparameter tuning
+      \end{itemize}
+
+    \item Run five trials for consistency
   \end{itemize}
 \end{frame}
 
