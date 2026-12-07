@@ -126,6 +126,160 @@
   \footnotesize Black: training weeks; red: held-out weeks inside the removed ranges (shaded). Each trial then removes a further 30\% of oil and 60\% of the other weeks at random.
 \end{frame}
 
+
+\begin{frame}{Methods: Multi-output Gaussian process}
+  \[
+  \mathbf{f}(x) =
+  \begin{bmatrix}f_{\mathrm{Oil}}(x)\\ f_{\mathrm{NASDAQ}}(x)\\
+  f_{\mathrm{USD}}(x)\\ f_{\mathrm{Gold}}(x)\end{bmatrix},
+  \qquad
+  \mathbf{f}(x)\sim\mathcal{GP}\!\left(\mathbf{m(x)},\mathbf{K}(x,x')\right)
+  \]
+  \begin{itemize}
+    \item Mean function: $\mathbf{m(x)}=\mathbf{0}$
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Methods: Multi-output Gaussian process}
+  \[
+ \mathbf{K}(x,x') =
+\begin{bmatrix}
+k_{GG}(x,x') & k_{GO}(x,x') & k_{GN}(x,x') & k_{GU}(x,x') \\
+k_{OG}(x,x') & k_{OO}(x,x') & k_{ON}(x,x') & k_{OU}(x,x') \\
+k_{NG}(x,x') & k_{NO}(x,x') & k_{NN}(x,x') & k_{NU}(x,x') \\
+k_{UG}(x,x') & k_{UO}(x,x') & k_{UN}(x,x') & k_{UU}(x,x')
+\end{bmatrix},
+k_{ij}(x,x') =
+\operatorname{Cov}\!\left(f_i(x),f_j(x')\right) \]
+
+\begin{itemize}
+    \item $i=j$: covariance within one financial series
+    \item $i\ne j$: cross-covariance between two financial series
+\end{itemize}
+  
+\end{frame}
+
+\begin{frame}{Methods: Bochner's Theorem}
+  \[
+  k(\tau)=\int_{\mathbb{R}}S(\omega)\exp\!\left(2\pi i\,\omega^{\top}\tau\right)\,d\omega
+  \]
+  \[
+  S(\omega)=\int_{\mathbb{R}}k(\tau)\exp\!\left(-2\pi i\,\omega^{\top}\tau\right)\,d\tau
+  \]
+  \begin{itemize}
+    \item Stationary kernel: depends on the lag $\tau = x - x'$
+    \item $S(\omega)\ge 0$: spectral density in frequency space
+    \item Nonnegative spectral density $\Rightarrow$ positive-definite covariance function
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Methods: SM-IGP Kernel}
+  \[
+  k(\tau)=\sum_{q=1}^{Q}w_q
+  \exp\!\left(-\frac{1}{2}\tau^{\top}\Sigma_q\tau\right)
+  \cos\!\left(\mu_q^{\top}\tau\right)
+  \]
+  \begin{itemize}
+    \item $Q$: number of frequency components
+    \item $w_q$: component weight
+    \item $\mu_q$: dominant frequency
+    \item $\Sigma_q$: decay rate along the input dimension
+    \item Independent model for each output channel
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Methods: MOSM Kernel}
+  \[
+  k_{ij}(\tau)=\sum_{q=1}^{Q}\alpha_{ij}^{(q)}
+  \exp\!\left[-\frac{1}{2}(\tau+\theta_{ij}^{(q)})^{\top}
+  \Sigma_{ij}^{(q)}(\tau+\theta_{ij}^{(q)})\right]
+  \]
+  \[
+  \hspace{15mm}\times\cos\!\left((\tau+\theta_{ij}^{(q)})^{\top}
+  \mu_{ij}^{(q)}+\phi_{ij}^{(q)}\right)
+  \]
+  \begin{itemize}
+    \item $\alpha$: relationship magnitude
+    \item $\mu$: dominant frequency; $\Sigma$: decay
+    \item $\theta$: time delay; $\phi$: phase offset
+    \item Separate parameters for each channel pair $(i,j)$ and component $q$
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Methods: Related Multi-Output Kernels}
+  \centering
+  \scriptsize
+  \begin{tabular}{lccccc}
+    \toprule
+    Model & $\alpha_{ij}^{(q)}$ & $\mu_{ij}^{(q)}$ & $\Sigma_{ij}^{(q)}$ & $\theta_{ij}^{(q)}$ & $\phi_{ij}^{(q)}$\\
+    \midrule
+    SM-IGP & $\omega_i^{(q)}\delta_{ij}$ & $\mu_q$ & $\Sigma_q$ & $0$ & $0$\\
+    SM-LMC & $\omega_{ij}^{(q)}$ & $\mu_q$ & $\Sigma_q$ & $0$ & $0$\\
+    CSM    & $\sqrt{\omega_{ij}^{(q)}}$ & $\mu_q$ & $\Sigma_q$ & $0$ & $-$\\
+    \bottomrule
+  \end{tabular}
+  \vspace{5mm}
+  \begin{itemize}
+    \item $\delta_{ij} = 1$ if $i = j$, and $0$ otherwise
+    \item SM-IGP, SM-LMC, and CSM can be formed from restrictions on MOSM
+    \item MOSM has the most flexible cross-channel covariance structure
+  \end{itemize}
+
+\end{frame}
+
+\begin{frame}{Methods: Parameter Initialization (BNSE)}
+  \[
+  \text{observed channel data}
+  \quad\xrightarrow{\ \mathrm{BNSE}\ }\quad
+  \widehat{S}_i(\omega)
+  \quad\xrightarrow{\ \text{peaks}\ }\quad
+  \left\{\mu_i^{(q)},\ \alpha_i^{(q)},\ \Sigma_i^{(q)}\right\}
+  \]
+  \begin{itemize}
+    \item Peak location $\longrightarrow$ initial frequency $\mu_i^{(q)}$
+    \item Peak height $\longrightarrow$ initial covariance magnitude $\alpha_i^{(q)}$
+    \item Peak's width at half-height $\longrightarrow$ initial decay parameter $\Sigma_i^{(q)}$
+    \item Channel-specific values initialize cross-channel parameters
+  \end{itemize}
+  \vspace{2mm}
+  \centering\scriptsize $Q$: number of mixture components; the paper does not explicitly state how its value was selected.
+\end{frame}
+
+\begin{frame}{Methods: Parameter Optimization}
+  For:
+  \[ \boldsymbol{\Theta} = \left\{ w_i^{(q)}, \mu_i^{(q)}, \Sigma_i^{(q)}, \theta_i^{(q)}, \phi_i^{(q)}, \sigma_{i,\mathrm{noise}}^2 \right\}_{i \in \{\text{Oil, NASDAQ, USD, Gold}\};\,q=1,\ldots,Q}\]
+  The negative log marginal likelihood of the GP is:
+  \[
+  \mathcal{L}(\boldsymbol{\Theta})
+  =-\log p(\mathbf{y}\mid\mathbf{x},\mathbf{i},\boldsymbol{\Theta})=
+  \frac{N}{2}\log(2\pi)+\frac{1}{2}\log\left|\mathbf{K}_{\mathbf{x},\mathbf{i},\boldsymbol{\Theta}}\right|
+  +\frac{1}{2}\mathbf{y}^{\top}\mathbf{K}_{\mathbf{x},\mathbf{i},\boldsymbol{\Theta}}^{-1}\mathbf{y}
+  \]
+  \begin{itemize}
+    \item $N$: total number of observations
+    \item $\mathbf{y}$: vector of observed values
+    \item $\mathbf{K}_{\mathbf{x},\mathbf{i},\boldsymbol{\Theta}}$: covariance matrix for all observations
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Methods: L-BFGS-B Optimization}
+  \[
+  \boldsymbol{\Theta}^{(0)}
+  \;\longrightarrow\;
+  \nabla\mathcal{L}(\boldsymbol{\Theta})
+  \;\longrightarrow\;
+  \text{smart step}
+  \;\longrightarrow\;
+  \boldsymbol{\Theta}^{(1)}
+  \;\longrightarrow\;\cdots
+  \]
+  \begin{itemize}
+    \item Limited-memory approximation to the inverse Hessian
+    \item Bounds support positive kernel and noise parameters
+    \item Stop at local minimum or the iteration limit (5000)
+  \end{itemize}
+\end{frame}
+
 \begin{frame}{Methods: }
   \begin{itemize}
     \item Gaussian Process Imputation
