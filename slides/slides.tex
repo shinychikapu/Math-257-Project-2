@@ -16,9 +16,9 @@
 \author{Gia Thy Le, Charlin Duff, Kei Matsumoto}
 \date{\today}
 
-\newcommand{\fitnote}{\scriptsize Best trial (lowest MAPE, bold) shown. Black: training points; red: held-out points;
-  dotted blue: posterior mean with 95\% band; shaded: removed ranges. MAE, RMSE in original units;
-  nMAE = MAE / mean of the true test values; ``std'' = spread across the 4 channels.}
+\newcommand{\fitnote}{\scriptsize Best trial (lowest nMAE, bold) shown. Black: training points; red: held-out points;
+  dotted blue: posterior mean with 95\% band; shaded: removed ranges. nMAE, nRMSE ($\times 10^{-2}$) averaged
+  over the 4 channels; ``std'' = spread across the 4 channels.}
 
 \begin{document}
 
@@ -266,14 +266,14 @@
 
 \begin{frame}{Replication Setup}
   \begin{itemize}
+    \item Number of mixture components: $Q = 3$
     \item Parameter Initialization: Bayesian non-parametric spectral estimation (BNSE)
     \item Optimizer:  Limited-memory Broyden–Fletcher–Goldfarb–Shanno (L-BFGS) with strong-Wolfe line search, at most 5000 iterations (L-BFGS with Bounds is used in the paper but the package didn't support it)
+    \item Prior: the paper places a Gaussian prior on the kernel magnitudes (sd = maximum value of each channel); our replication does \textbf{not} use this prior
     \item Metrics:
           \begin{itemize}
             \item Normalised mean absolute error (nMAE): $\text{nMAE} = \frac{\text{MAE}}{\text{mean of the true test values}}$
-            \item Mean absolute error (MAE): $\text{MAE} = \frac{1}{n} \sum_{i=1}^{n} |y_i - \hat{y}_i|$
-            \item Root mean squared error (RMSE): $\text{RMSE} = \sqrt{\frac{1}{n} \sum_{i=1}^{n} (y_i - \hat{y}_i)^2}$
-            \item Mean absolute percentage error (MAPE): $\text{MAPE} = \frac{1}{n} \sum_{i=1}^{n} \left| \frac{y_i - \hat{y}_i}{y_i} \right| \times 100\%$
+            \item Normalised root mean squared error (nRMSE): $\text{nRMSE} = \frac{\text{RMSE}}{\text{mean of the true test values}}$
           \end{itemize}
   \end{itemize}
 \end{frame}
@@ -338,10 +338,10 @@
     \cmidrule(r{1.5em}){2-3} \cmidrule(l){4-5}
     Model               & nMAE                                                & nRMSE                      & nMAE                     & nRMSE                      \\
     \midrule
-    SM-IGP (univariate) & {\boldmath$2.35 \pm 0.19$}                          & {\boldmath$3.17 \pm 0.29$} & $2.817 \pm 0.000$        & $5.071 \pm 0.000$          \\
-    SM-LMC              & $3.66 \pm 0.67$                                     & $5.30 \pm 1.31$            & $2.5 \pm 0.4$            & $3.4 \pm 0.6$              \\
-    CSM                 & $4.52 \pm 1.81$                                     & $6.55 \pm 3.24$            & $1.88 \pm 0.02$          & {\boldmath$2.44 \pm 0.06$} \\
-    MOSM                & $3.59 \pm 2.04$                                     & $5.52 \pm 4.09$            & {\boldmath$1.8 \pm 0.1$} & $2.6 \pm 0.4$              \\
+    SM-IGP (univariate) & {\boldmath$2.56 \pm 0.25$}                          & {\boldmath$3.64 \pm 0.40$} & $2.817 \pm 0.000$        & $5.071 \pm 0.000$          \\
+    SM-LMC              & $5.49 \pm 1.10$                                     & $9.12 \pm 3.20$            & $2.5 \pm 0.4$            & $3.4 \pm 0.6$              \\
+    CSM                 & $5.08 \pm 1.13$                                     & $8.02 \pm 2.22$            & $1.88 \pm 0.02$          & {\boldmath$2.44 \pm 0.06$} \\
+    MOSM                & $2.89 \pm 0.24$                                     & $4.30 \pm 0.54$            & {\boldmath$1.8 \pm 0.1$} & $2.6 \pm 0.4$              \\
     \bottomrule
   \end{tabular}
 
@@ -365,12 +365,12 @@
                  &                                    &                                          & 2015--18) & 2017--18) & detrend,  & (best   \\
                  &                                    &                                          &           &           & 2017--18) & trial)  \\
     \midrule
-    Oil--NASDAQ  & 0.8                                & 0.3                                      & 0.82      & 0.88      & $-0.05$   & $-0.25$ \\
-    Gold--Oil    & 0.3                                & 0.5                                      & 0.29      & 0.05      & 0.03      & $-0.45$ \\
-    Gold--NASDAQ & 0.4                                & $-0.1$                                   & 0.40      & 0.08      & 0.75      & 0.73    \\
-    Gold--USD    & $-0.1$                             & $-0.5$                                   & $-0.13$   & $-0.86$   & $-0.68$   & $-0.39$ \\
-    Oil--USD     & 0.0                                & $-0.4$                                   & 0.02      & 0.04      & $-0.19$   & $-0.10$ \\
-    NASDAQ--USD  & 0.3                                & $-0.3$                                   & 0.31      & $-0.05$   & $-0.47$   & 0.03    \\
+    Oil--NASDAQ  & 0.8                                & 0.3                                      & 0.82      & 0.88      & $-0.05$   & 0.48    \\
+    Gold--Oil    & 0.3                                & 0.5                                      & 0.29      & 0.05      & 0.03      & 0.24    \\
+    Gold--NASDAQ & 0.4                                & $-0.1$                                   & 0.40      & 0.08      & 0.75      & 0.88    \\
+    Gold--USD    & $-0.1$                             & $-0.5$                                   & $-0.13$   & $-0.86$   & $-0.68$   & $-0.36$ \\
+    Oil--USD     & 0.0                                & $-0.4$                                   & 0.02      & 0.04      & $-0.19$   & $-0.24$ \\
+    NASDAQ--USD  & 0.3                                & $-0.3$                                   & 0.31      & $-0.05$   & $-0.47$   & $-0.37$ \\
     \bottomrule
   \end{tabular}
 \end{frame}
@@ -382,15 +382,14 @@
     \toprule
                                         & \textbf{Paper results}                                                                 & \textbf{Replication results}                 \\
     \midrule
-    Best model                          & MOSM (nMAE $1.8 \times 10^{-2}$), then CSM;
-    independent SM worst                & Independent \textbf{SM} best (nMAE $2.35 \times 10^{-2}$);
-    MOSM and CSM worse                                                                                                                                                          \\
-    Multi-output                        & Sharing information across markets improves imputation                                 & No reliable gain; the authors' own notebooks
-    also rank SM first                                                                                                                                                          \\
-    Stability                           & Small spread over 5 trials (MOSM $\pm 0.1$)                                            & MOSM and CSM vary a lot between trials
-    (MOSM $\pm 2.04$)                                                                                                                                                           \\
-    Correlations                        & MOSM recovers the main links (oil-NASDAQ, gold-oil),
-    USD negative with all other markets & Links flip sign between trials, only gold-USD and oil-USD stay negative in every trial                                                \\
+    Best model   & MOSM (nMAE $1.8 \times 10^{-2}$), then CSM; independent SM worst
+                 & Independent \textbf{SM} best (nMAE $2.56 \times 10^{-2}$); MOSM close second ($2.89$); CSM and SM-LMC much worse \\
+    Multi-output & Sharing information across markets improves imputation
+                 & No gain over independent SM; the authors' own notebooks also rank SM first \\
+    Stability    & Small spread over 5 trials (MOSM $\pm 0.1$)
+                 & SM and MOSM stable ($\pm 0.25$, $\pm 0.24$); CSM and SM-LMC vary a lot ($\pm 1.1$) \\
+    Correlations & MOSM recovers the main links (oil--NASDAQ, gold--oil); USD negative with all other markets
+                 & Same signs in every trial: USD negative with all, gold--oil positive; oil--NASDAQ flips sign \\
     \bottomrule
   \end{tabular}
 \end{frame}
