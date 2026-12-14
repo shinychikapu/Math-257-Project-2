@@ -24,10 +24,9 @@ could signal a change in another market. 
 
 Taco de Wolff et al. aim to analyze the co-movement of four markets:
 gold, oil NASDAQ, and USD (GONU). Each market was retrieved from
-different data sources. Each dataset will include observations of prices
-between 2015 to 2019 of weekly granularities. Each dataset will have
-random observations removed to avoid sensor failure. 30% of the oil’s
-observations were removed, and 60% of the gold, NASDAQ, and USD
+different data sources. Each dataset includes weekly prices between January 2017 and December
+2018. Random observations were removed from each dataset to mimic missing
+data. 30% of the oil’s observations were removed, and 60% of the gold, NASDAQ, and USD
 observations were removed. In addition, an interval for the gold,
 NASDAQ, and oil data were removed to test accuracies of the models. 
 
@@ -36,7 +35,7 @@ four different kernel functions.These four kernel functions include:
 Spectral Mixture Independent Gaussian Process Kernel (SM-IGP), 
 Multi-Output Spectral Mixture (MOSM), Spectral Mixture Linear Model of
 Coregionalization kernel (SM-LMC) and Cross-Spectral Mixture kernel
-(CSM). Afterwards, they compare the nRMSE, nMAE, and MAPE between the
+(CSM). Afterwards, they compare the nRMSE and nMAE between the
 kernel functions. 
 
 Overall, there have been notable errors between the paper and the
@@ -64,22 +63,19 @@ The data used for this paper (GONU) is found from multiple datasets.
 
 -   NASDAQ prices are retrieved from the Yahoo Finance History Data. 
 
-During data combination, prices between January 2017 and December 2018
-are chosen and are applied with log transformations. The log
-transformations are applied to smooth out the data points and prevent
-missing data. The data consists of prices per week of each of the four
+During data combination, prices between January 2017 and December 2018 are chosen. Each series is detrended and log-transformed, which removes
+the long-term trend and makes markets with different price levels easier
+to compare. The data consists of prices per week of each of the four
 markets. The authors state that the overall experiments consisted of 446
-test points and 385 training points when applied with 5 minutes of
-training time. 
+test points and 385 training points with roughly five minutes of training time for the MOSM. 
 
 The optimization method the authors chose in the paper was
-Limited-memory Broyden–Fletcher–Goldfarb–Shanno (L-BFGS) with a
-strong-Wolfe line search. However, the given example code from the paper
-uses an Adam Optimizer. The L-BFGS optimizer performs well under
-deterministic objectives and uses a single global step size for scaling.
-In contrast, the Adam Optimizer performs well under high learning rates
-and uses gradients and magnitudes per parameter for scaling. For our
-replication process, we will apply the L-BFGS optimization.
+Limited-memory Broyden–Fletcher–Goldfarb–Shanno with bounds (L-BFGS-B).
+However, the current example code in the authors' package uses the Adam
+optimizer. L-BFGS-B chooses the size of each step with a line search,
+while Adam uses a learning rate that must be set by the user and adapts
+the step for each parameter. For our replication, we use L-BFGS, which is
+the closest option available in the current package.
 
 Rather than a simple train/test split, the authors wish to see how the
 model performs both for imputing values when data points are missing at
@@ -106,14 +102,14 @@ Absolute Error (nMAE) and normalized Root Mean Square Error (nRMSE) over
 each model's 5 trials.
 
 A large issue was found within the data comparison between the code and
-published paper. The code provided covers data ranges from 2015 to 2019
+published paper. The code provided covers data ranges from 2015 to 2018
 in contrast to the paper covering only 2017 and 2018. In addition, the
 removal of data was also found to be different. The provided code
 removes an interval range for Gold, USD, and Oil datasets and does not
 remove a range for NASDAQ. In contrast, the paper provides plots and
 analysis with removed interval ranges for Gold, NASDAQ, and Oil and does
 not remove a range for USD. When inputting our tests manually, we found
-that the data from 2015 to 2019 correctly matches the 446 test points
+that the data from 2015 to 2018 correctly matches the 446 test points
 and 385 training points the paper states. This means that the paper’s
 provided plots and statements do not match with what was actually
 tested. 
@@ -326,5 +322,162 @@ we defined earlier, some kernel parameters can only take on positive
 values.
 
 Once optimal parameter values are found, the model can be evaluated.
+
+## Replication Setup
+
+We replicated the GONU experiment with version 0.5.3 of the `MOGPTK`
+package [@mogptk], using the 2017--2018 time window stated in the paper.
+Since the paper does not give dates for the removed NASDAQ interval, we
+estimated them from its Figure 1 (2018-02-20 to 2018-05-28). Each model
+was trained five times, with new random gaps in each trial. We used the
+following settings:
+
+-   **Number of mixture components:** $Q = 3$, taken from the authors'
+    code because the paper does not state it.
+
+-   **Parameter initialization:** BNSE, as in the paper.
+
+-   **Optimizer:** L-BFGS with a strong-Wolfe line search and at most
+    5000 iterations. The paper uses L-BFGS-B, which the current version
+    of the package does not support.
+
+-   **Prior:** The paper places a Gaussian prior on the kernel
+    magnitudes, with a standard deviation equal to the maximum value of
+    each channel. Our replication does not use this prior.
+
+We compared the models using the paper's two metrics, calculated on the
+held-out observations only:
+
+$$\text{nMAE} = \frac{\text{MAE}}{\text{mean of the true test values}},
+\qquad
+\text{nRMSE} = \frac{\text{RMSE}}{\text{mean of the true test values}}.$$
+
+Both metrics measure error relative to the price level, so they can be
+averaged over the four markets. The nRMSE gives more weight to large
+errors.
+
+# Results
+
+## Model Comparison
+
+@tbl-results compares our errors with those in Table 2 of the paper.
+Both metrics are errors divided by the average price, so the values can
+be read as percentages of the price.
+
+| Model  | nMAE (ours) | nRMSE (ours) | nMAE (paper) | nRMSE (paper) |
+|:-------|:-----------:|:------------:|:------------:|:-------------:|
+| SM-IGP | $\mathbf{2.56 \pm 0.25}$ | $\mathbf{3.64 \pm 0.40}$ | $2.817 \pm 0.000$ | $5.071 \pm 0.000$ |
+| SM-LMC | $5.49 \pm 1.10$ | $9.12 \pm 3.20$ | $2.5 \pm 0.4$ | $3.4 \pm 0.6$ |
+| CSM | $5.08 \pm 1.13$ | $8.02 \pm 2.22$ | $1.88 \pm 0.02$ | $\mathbf{2.44 \pm 0.06}$ |
+| MOSM | $2.89 \pm 0.24$ | $4.30 \pm 0.54$ | $\mathbf{1.8 \pm 0.1}$ | $2.6 \pm 0.4$ |
+
+: Imputation errors ($\times 10^{-2}$) on the held-out observations,
+given as the mean and standard deviation over five trials. The lowest
+value in each column is in bold. {#tbl-results}
+
+In our replication, the independent SM-IGP model had the lowest error on
+both metrics. MOSM was a close second, while CSM and SM-LMC had about
+twice the error of SM-IGP or more. This contradicts the paper, where
+SM-IGP was the worst model on both metrics, MOSM had the lowest nMAE, and
+CSM had the lowest nRMSE.
+
+The gap between SM-IGP and MOSM is small but consistent. All models were
+tested on the same observations within each trial, and SM-IGP had the
+lower nMAE and nRMSE in all five trials. CSM and SM-LMC had much higher standard deviations, indicating less consistent performance across trials.
+
+## Model Fits
+
+@fig-fit-sm and @fig-fit-mosm show the best trial of the two strongest
+models. Both follow the prices closely where observations were removed at
+random, but are less accurate inside the removed intervals.
+
+![SM-IGP fit for the trial with the lowest nMAE. Black points are
+training data, red points are held-out data, the dotted line is the
+posterior mean, the blue band is the 95% credible interval, and the red
+areas are the removed
+intervals.](../../output/figures/paper_setup_fit_sm.png){#fig-fit-sm}
+
+![MOSM fit for the trial with the lowest nMAE, with the same colors as
+@fig-fit-sm. The two figures show different trials, so the random gaps
+are not the same.](../../output/figures/paper_setup_fit_mosm.png){#fig-fit-mosm}
+
+The Oil interval was the hardest to predict. The price fell from about 85
+to 51 dollars, and both models underestimated this drop. The SM-IGP mean
+fell to about 62 dollars, while the MOSM mean leveled off near 70.
+
+In the paper, the MOSM model did predict this drop (@fig-fit-paper). The
+authors state that their model recovers the dependency between Oil and
+NASDAQ, and that the two series behave similarly. This suggests that the
+model used the decline in NASDAQ at the end of 2018 to predict Oil. This
+did not work in our replication. Our MOSM model also had NASDAQ
+observations from this period, but its Oil predictions stayed too high in
+all five trials resulting in a worse performance compared to SM-IGP.
+
+The NASDAQ interval was difficult for all of the fits shown. The price
+rose until mid-March 2018, fell sharply by early April, and then slowly
+recovered, but none of the models captured this movement. Our SM-IGP and
+MOSM means are both smooth and miss the drop, with MOSM staying above
+most of the held-out prices. The paper's MOSM mean does change direction,
+but at the wrong time. 
+
+Gold and USD are generally known to move in opposite directions, and during the removed Gold interval, the USD index rose from about 124 to 126, while the price of gold fell from about 1254 to 1193 dollars. Our MOSM model learned this negative relationship (@tbl-corr) and had USD observations from this period. Its mean also declined, but not by enough, so it overestimated the price of gold throughout the interval. MOSM was closer to the true price than SM-IGP, which cannot use information from USD.
+
+@fig-fit-paper shows the MOSM fit published in the paper. It differs from
+our MOSM fit in @fig-fit-mosm in several ways:
+
+![MOSM fit from the paper (de Wolff et al., Figure 1). Black points are
+training data, dashed lines are the true prices, colored lines are the
+posterior means, colored bands are the 95% intervals, and the red areas
+are the removed
+intervals.](../../output/figures/paper_fig1_mosm.png){#fig-fit-paper width=100%}
+
+@fig-fit-paper shows the MOSM fit published in the paper. Its bands are
+much narrower than ours in all four markets. Its Gold fit is also closer
+to the true price, but the removed intervals are not the same. The shaded
+area in the figure runs from about 2018-08-20 to 2018-10-20, while the
+text states 2018-07-01 to 2018-10-01, which we followed. The paper's
+model therefore had training points from July and August and had already
+seen most of the drop that our models had to predict. The paper's better fit may also be partly due to having more training data. As discussed in the Data section, the number of points reported in the paper matches the
+2015-2018 range in the authors' code, not the 2017-2018 window stated
+in the text. We therefore think that the authors trained on 2015 to 2018
+and only plotted the last two years, while our models were trained on
+2017 and 2018 only, with less than half as much training data.
+
+In summary, judging by the best fits, MOSM did better for Gold. Its mean
+followed the rises and falls of the price more closely than the nearly
+flat SM-IGP curve, and it was closer to the true price inside the removed
+interval. SM-IGP did better for Oil, where it followed the short-term
+movements and more of the final drop. NASDAQ fell during the same period,
+and MOSM had some of these observations, but it did not seem to use this
+information, as its Oil mean leveled off while the true price kept
+falling. These mixed results do not support the authors' claim that sharing
+information between markets improves imputation.
+
+## Channel Correlations
+
+The paper also uses the trained MOSM kernel to describe how the markets
+move together. @tbl-corr compares its correlations with ours, and with
+the correlations in the log-transformed and detrended data that our
+models were trained on.
+
+| Pair | Paper MOSM | Our MOSM (best trial) | Our MOSM (range over trials) | Data |
+|:------------|:----------:|:------------:|:----------------:|:---------:|
+| Oil--NASDAQ | $0.3$ | $0.48$ | $-0.27$ to $0.48$ | $-0.05$ |
+| Gold--Oil | $0.5$ | $0.24$ | $0.01$ to $0.61$ | $0.03$ |
+| Gold--NASDAQ | $-0.1$ | $0.88$ | $0.09$ to $0.88$ | $0.75$ |
+| Gold--USD | $-0.5$ | $-0.36$ | $-0.70$ to $-0.22$ | $-0.68$ |
+| Oil--USD | $-0.4$ | $-0.24$ | $-0.24$ to $-0.14$ | $-0.19$ |
+| NASDAQ--USD | $-0.3$ | $-0.37$ | $-0.37$ to $-0.06$ | $-0.47$ |
+
+: Correlations between markets from the MOSM kernel and from the
+log-transformed and detrended data, 2017--2018. {#tbl-corr}
+
+This part of our replication is closest to the paper. Our best trial has
+the same sign as the paper for five of the six pairs, and USD was
+negatively correlated with the other three markets in every trial. The
+exception is Gold-NASDAQ, which is strongly positive in our model and in
+the data, but slightly negative in the paper.
+
+## Discussion
 
 ## References
