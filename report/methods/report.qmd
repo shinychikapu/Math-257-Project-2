@@ -1,5 +1,5 @@
 ---
-title: "Replicating a Gaussian Process Imputation of Multiple Financial Series"
+title: "The Journey of Replicating a Gaussian Process Imputation of Multiple Financial Series"
 author: "Gia Thy Le, Charlin Duff, Kei Matsumoto"
 format: pdf
 bibliography: methods-references.bib
@@ -499,6 +499,15 @@ negatively correlated with the other three markets in every trial. The
 exception is Gold-NASDAQ, which is strongly positive in our model and in
 the data, but slightly negative in the paper.
 
-## Discussion
+# Discussion
+
+Throughout the project we noticed a number of inconsistencies within the paper and replication code that made it difficult to exactly replicate the authors results. One example of this was in the methods section of the paper, where the authors did not explain how they initialized cross channel variance parameters $\theta$ and $\phi$. They also did not specify how many components ($Q$) they used in their mixture functions. The MOGPTK package provided by the authors also did not include the L-BFGS-B optimization algorithm used in their paper. The replication code used the Adam optimizer, but we switched the method to L-BFGS which was included in the package to try to produce closer results to the paper. One issue that could arise from this switch is that L-BFGS does not account for the bounds that need to be imposed on some of the parameters to maintain a positive semi-definite covariance function.
+
+For the data, the paper and replication code included a mismatch between the removal intervals for the USD and NASDAQ datasets. The paper provides explanations and graphs with NASDAQ’s data including removal ranges. However, the provided replication code removes an interval from the USD dataset and does not touch the NASDAQ data. We followed the author’s plot and removed 2018-02-20 to 2018-05-28 data from NASDAQ. In addition, the specified data range the paper states is inconsistent with the actual data both the paper and provided code uses. The paper specifies that they used data from 2017 and 2018. However, the amount of testing and training points the paper states actually matches data from 2015 to 2018. We assume that the paper plots the range from 2017 to 2018 and applies the methods onto data from 2015 to 2018.
+
+We could not reproduce the paper’s main claim that sharing information between markets improves imputation. SM-IGP, which models each market independently, had the lowest error in all five trials. MOSM was a close second, while CSM and SM-LMC had much higher errors. In the best fits, MOSM looked better for Gold, but SM-IGP looked better for Oil and USD, and neither model captured the drop in NASDAQ. MOSM did recover relationships between markets similar to those in the paper, with the same sign for five out of six pairs in our best trial. Our setup was different from the paper: shorter data window, a different optimizer and no Gaussian prior so that might explain why we could not get the same results. 
+
+Overall the replication process was interesting and introduced us to some advanced multivariate modeling concepts. It would be interesting to see how a multi-output gaussian process could model other related continuous data patterns. However, we faced many difficulties with replicating the author’s results. Our findings question the reliability and credibility of the paper’s findings as a lack of reproducible workflow and contradictory results hint for necessary reevaluations.
+
 
 ## References
