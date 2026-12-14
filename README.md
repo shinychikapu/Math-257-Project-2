@@ -1,4 +1,17 @@
-# MATH 257 Project II: Gaussian process imputation of multiple financial series
+# MATH 257 Project II Repository: Gaussian process imputation of multiple financial series
+
+# Data
+- Oil: [U.S. Energy Information Administration](https://www.eia.gov/dnav/pet/hist/RBRTEd.htm) who provide data under the U.S. Government Public Domain
+- Gold: [Federal Reserve Bank of St.Louis](https://fred.stlouisfed.org/series/GOLDAMGBD228NLBM) who we could not find proper licensing information as the data was deleted from the provider but included in the author's github.
+- NASDAQ: [Yahoo Finance](https://finance.yahoo.com/quote/%5EIXIC/history/?p=%5EIXIC) who provide data under the Yahoo Terms of Service
+- USD: [Federal Reserve Bank of St.Louis](https://fred.stlouisfed.org/series/TWEXB) under Public Domain
+
+## External Resources
+
+The final report and code were written by \[Gia Thy Le, Charlin Duff, Kei Matsumoto\], but the following resources were used for preliminary research:
+
+-   LLM-based chatbots (ex. ChatGPT Edu) strictly for searching for related documents and definitions.
+
 
 # Set up
 
