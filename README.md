@@ -11,7 +11,7 @@
 The final report and code were written by \[Gia Thy Le, Charlin Duff, Kei Matsumoto\], but the following resources were used for preliminary research:
 
 -   LLM-based chatbots (ex. ChatGPT Edu) strictly for searching for related documents and definitions.
-
+-   Troubleshooting code for replication 
 
 # Set up
 
